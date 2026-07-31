@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0F6B5C">
+<title>دفتري — نقطة بيع ومخازن ومصروفات</title>
+<meta name="description" content="تطبيق دفتري لإدارة المبيعات والمخزون والمصروفات لمحلك">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ===== Header ===== -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span id="storeNameLabel">دفتري</span>
+    </div>
+    <div class="topbar-date" id="todayDate"></div>
+  </header>
+
+  <!-- ===== Views ===== -->
+  <main class="views">
+
+    <!-- ---------- POS VIEW ---------- -->
+    <section class="view" id="view-pos" data-view="pos">
+      <div class="pos-layout">
+
+        <div class="pos-catalog">
+          <div class="search-row">
+            <input type="search" id="posSearch" placeholder="ابحث عن منتج بالاسم أو الكود...">
+          </div>
+          <div class="chip-row" id="posCategoryChips"></div>
+          <div class="product-grid" id="posProductGrid"></div>
+        </div>
+
+        <div class="pos-cart" id="posCartPanel">
+          <div class="cart-header">
+            <h2>الفاتورة الحالية</h2>
+            <button class="link-btn" id="clearCartBtn">تفريغ</button>
+          </div>
+          <div class="cart-list" id="cartList">
+            <div class="empty-state small" id="cartEmpty">
+              <p>لم تُضف أي منتجات بعد</p>
+              <span>اضغط على منتج من القائمة لإضافته للفاتورة</span>
+            </div>
+          </div>
+          <div class="cart-footer">
+            <div class="cart-row">
+              <span>عدد القطع</span>
+              <span id="cartCount">0</span>
+            </div>
+            <div class="register-display">
+              <span class="register-label">الإجمالي</span>
+              <span class="register-amount" id="cartTotal">0.00</span>
+            </div>
+            <button class="btn btn-primary btn-block" id="checkoutBtn" disabled>إتمام البيع</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ---------- INVENTORY VIEW ---------- -->
+    <section class="view" id="view-inventory" data-view="inventory">
+      <div class="view-header">
+        <h1>المخزون</h1>
+        <button class="btn btn-primary btn-sm" id="addProductBtn">+ منتج جديد</button>
+      </div>
+      <div class="search-row">
+        <input type="search" id="invSearch" placeholder="ابحث في المخزون...">
+      </div>
+      <div class="stat-strip">
+        <div class="stat-pill"><span id="invTotalCount">0</span><label>منتج</label></div>
+        <div class="stat-pill warn"><span id="invLowCount">0</span><label>مخزون منخفض</label></div>
+        <div class="stat-pill"><span id="invTotalValue">0</span><label>قيمة المخزون</label></div>
+      </div>
+      <div class="list" id="inventoryList"></div>
+      <div class="empty-state" id="inventoryEmpty" hidden>
+        <p>لا توجد منتجات في المخزون</p>
+        <span>ابدأ بإضافة أول منتج لمتجرك</span>
+        <button class="btn btn-primary" id="addProductBtnEmpty">+ إضافة منتج</button>
+      </div>
+    </section>
+
+    <!-- ---------- EXPENSES VIEW ---------- -->
+    <section class="view" id="view-expenses" data-view="expenses">
+      <div class="view-header">
+        <h1>المصروفات</h1>
+        <button class="btn btn-primary btn-sm" id="addExpenseBtn">+ مصروف جديد</button>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-pill danger"><span id="expTodayTotal">0</span><label>مصروفات اليوم</label></div>
+        <div class="stat-pill danger"><span id="expMonthTotal">0</span><label>مصروفات الشهر</label></div>
+      </div>
+      <div class="chip-row" id="expenseCategoryChips"></div>
+      <div class="list" id="expenseList"></div>
+      <div class="empty-state" id="expenseEmpty" hidden>
+        <p>لا توجد مصروفات مسجلة</p>
+        <span>سجّل إيجار المحل والكهرباء والعمالة وغيرها</span>
+        <button class="btn btn-primary" id="addExpenseBtnEmpty">+ تسجيل مصروف</button>
+      </div>
+    </section>
+
+    <!-- ---------- REPORTS VIEW ---------- -->
+    <section class="view" id="view-reports" data-view="reports">
+      <div class="view-header">
+        <h1>التقارير</h1>
+      </div>
+      <div class="range-tabs" id="reportRangeTabs">
+        <button class="range-tab active" data-range="today">اليوم</button>
+        <button class="range-tab" data-range="week">آخر ٧ أيام</button>
+        <button class="range-tab" data-range="month">هذا الشهر</button>
+      </div>
+
+      <div class="profit-hero">
+        <div class="profit-hero-row">
+          <div class="profit-metric">
+            <label>المبيعات</label>
+            <span class="value success" id="repSales">0.00</span>
+          </div>
+          <div class="profit-metric">
+            <label>المصروفات</label>
+            <span class="value danger" id="repExpenses">0.00</span>
+          </div>
+        </div>
+        <div class="profit-divider"></div>
+        <div class="profit-net">
+          <label>صافي الربح</label>
+          <span id="repNet">0.00</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">المبيعات اليومية (آخر ٧ أيام)</h3>
+      <div class="bar-chart" id="salesBarChart"></div>
+
+      <h3 class="section-title">الأكثر مبيعًا</h3>
+      <div class="list" id="topProductsList"></div>
+
+      <h3 class="section-title">تنبيهات المخزون المنخفض</h3>
+      <div class="list" id="lowStockList"></div>
+    </section>
+
+    <!-- ---------- SETTINGS VIEW ---------- -->
+    <section class="view" id="view-settings" data-view="settings">
+      <div class="view-header">
+        <h1>الإعدادات</h1>
+      </div>
+
+      <form class="card form-card" id="settingsForm">
+        <h3 class="section-title">بيانات المحل</h3>
+        <label>اسم المحل
+          <input type="text" id="settingStoreName" placeholder="مثال: محل الأمانة">
+        </label>
+        <label>اسم صاحب المحل
+          <input type="text" id="settingOwnerName" placeholder="اختياري">
+        </label>
+        <label>العملة
+          <select id="settingCurrency">
+            <option value="ج.م">جنيه مصري (ج.م)</option>
+            <option value="ر.س">ريال سعودي (ر.س)</option>
+            <option value="د.إ">درهم إماراتي (د.إ)</option>
+            <option value="د.ك">دينار كويتي (د.ك)</option>
+            <option value="$">دولار ($)</option>
+            <option value="€">يورو (€)</option>
+          </select>
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">حفظ الإعدادات</button>
+      </form>
+
+      <div class="card">
+        <h3 class="section-title">البيانات والنسخ الاحتياطي</h3>
+        <p class="hint-text">كل بياناتك محفوظة على هذا الجهاز فقط. صدّرها بشكل دوري حتى لا تفقدها.</p>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="exportDataBtn">تصدير نسخة احتياطية</button>
+          <button class="btn btn-secondary" id="importDataBtn">استيراد نسخة احتياطية</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json" hidden>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">بيانات تجريبية</h3>
+        <p class="hint-text">حمّل منتجات ومبيعات ومصروفات تجريبية لتجربة التطبيق بسرعة.</p>
+        <button class="btn btn-secondary btn-block" id="loadSampleBtn">تحميل بيانات تجريبية</button>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title danger-text">منطقة الخطر</h3>
+        <p class="hint-text">حذف كل البيانات نهائيًا: المنتجات والمبيعات والمصروفات.</p>
+        <button class="btn btn-danger btn-block" id="resetDataBtn">حذف كل البيانات</button>
+      </div>
+
+      <div class="app-version">دفتري — الإصدار 1.0.0</div>
+    </section>
+
+  </main>
+
+  <!-- ===== Bottom Navigation ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="pos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a4 4 0 0 0-8 0v2"/></svg>
+      <span>البيع</span>
+    </button>
+    <button class="nav-btn" data-view="inventory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+      <span>المخزون</span>
+    </button>
+    <button class="nav-btn" data-view="expenses">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>المصروفات</span>
+    </button>
+    <button class="nav-btn" data-view="reports">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 4 5-8"/></svg>
+      <span>التقارير</span>
+    </button>
+    <button class="nav-btn" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/></svg>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- ===== Modal (product / expense forms) ===== -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal-sheet" id="modalSheet"></div>
+</div>
+
+<!-- ===== Toast ===== -->
+<div class="toast" id="toast"></div>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
